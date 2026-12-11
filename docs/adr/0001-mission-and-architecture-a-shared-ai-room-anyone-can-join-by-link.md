@@ -52,7 +52,7 @@ Decided before this ADR (prorick, same conversation): repo name **huddle-ai**; s
 ## Questions
 
 ### QST-ROOM-BACKBONE: What carries the room between people?
-- Status: unanswered
+- Status: answered
 - Why asking: localStorage cannot — it never leaves one browser. Every way of sharing a room needs something on the network that all participants reach; the choice decides what you deploy, what it costs, and whether a room survives the host closing their laptop. Render and Neon were your named fallback. Facts as of 2026-12-11: Render's free web services sleep after 15 minutes without traffic and take about a minute to wake; open WebSocket messages now count as traffic; Render can restart a free service at any time, and a forum thread reports WebSockets on the free tier dropping after ~5 minutes (status unclear) — so clients must reconnect cleanly whatever is chosen. Neon's free plan gives 100 compute-hours a month and 1 GB per project, and sleeps after 5 idle minutes.
 - Need: pick a letter (or override — any shape answers)
 
@@ -64,13 +64,13 @@ Options:
 **Recommendation**: (by Keel 5.2, claude-opus-5-5, 2026-12-11)
 **B — Render server, rooms in Neon.** *Rationale*: "anyone can join with that link" implies the room outlives any one person's tab, which rules out A in practice; C's memory is wiped on every free-tier sleep, which would happen between most uses. B is exactly the fallback you named, and both free tiers cover a class-project load. *Confidence*: 0.8 — because the localStorage limit is certain and the free-tier facts are from the vendors' current docs, but I have not deployed to either service. *If wrong*: if the one-minute cold start turns out to be unacceptable in use and no paid tier is possible, that flips toward A for short live sessions; if rooms only ever need to last one sitting, C is the lighter build.
 
-**ANS:** (by prorick)
-[Fill this in]
+**ANS:** (by ⟦HUMAN-NAME⟧)
+B, check my existing projects in cis7000 folder to see the integration.
 
 ---
 
 ### QST-KEY-CUSTODY: Where does the host's OpenRouter key live while guests use it?
-- Status: unanswered
+- Status: answered
 - Why asking: guests must get AI replies without having the key. The obvious shortcut — giving each guest's browser the key, as my-AI-harness does for its one user — would let anyone with the link read the key out of their browser and spend the whole credit elsewhere. So someone has to make the calls on the guests' behalf. Separately, OpenRouter lets you give any key its own credit limit, and recommends one on every key — whichever option, the host should create a dedicated key for Huddle with a limit, so the worst case is bounded.
 - Need: pick a letter (or override — any shape answers)
 
@@ -82,13 +82,13 @@ Options:
 **Recommendation**: (by Keel 5.2, claude-opus-5-5, 2026-12-11)
 **A — the server holds it, encrypted, deleted when the room closes; the host uses a dedicated key with a credit limit.** *Rationale*: it is the only option where guests can talk to the AI with the host away, and the dedicated capped key bounds the damage if the server were ever breached. B is the right call if key custody matters more than availability. *Confidence*: 0.7 — because the trade is a values call (availability vs. where the key sits), not a technical one. *If wrong*: if you or your professor would rather the key never leave your own device, that flips to B, and the design must then show guests clearly when the host is offline.
 
-**ANS:** (by prorick)
-[Fill this in]
+**ANS:** (by ⟦HUMAN-NAME⟧)
+A
 
 ---
 
 ### QST-TWO-MODELS: How do the two models take part in the room?
-- Status: unanswered
+- Status: answered
 - Why asking: "conversate with 2 different AI models at the same time" fits more than one design, and each looks and costs different. Every option costs two replies per AI turn.
 - Need: pick a letter (or override — any shape answers)
 
@@ -100,13 +100,13 @@ Options:
 **Recommendation**: (by Keel 5.2, claude-opus-5-5, 2026-12-11)
 **B — two voices in the thread.** *Rationale*: it is the shape of a group chat (the models are participants, not a comparison tool), it answers "at the same time" literally (both stream at once), and it reads the same on a phone as on a laptop. *Confidence*: 0.6 — because what you meant by "at the same time" is yours to say. *If wrong*: if the point is comparing two models' answers to the same question, that is A (or a "compare" button on top of B).
 
-**ANS:** (by prorick)
-[Fill this in]
+**ANS:** (by ⟦HUMAN-NAME⟧)
+Give option of A OR B.
 
 ---
 
 ### QST-AI-TRIGGER: When does the AI reply in a room full of people?
-- Status: unanswered
+- Status: answered
 - Why asking: in a one-person chat the AI answers every message. In a group, people also talk to each other; if every human message triggers two AI replies, the thread floods and the host's credit drains on "lol" and "brb".
 - Need: pick a letter (or override — any shape answers)
 
@@ -118,13 +118,13 @@ Options:
 **Recommendation**: (by Keel 5.2, claude-opus-5-5, 2026-12-11)
 **B — when called, by mention or button.** *Rationale*: it keeps people's conversation readable, makes every AI reply (and its cost) intentional, and the mention syntax doubles as the way to ask one model instead of both. *Confidence*: 0.7 — because group chats with bots usually work this way, but your rooms may be mostly one person plus AIs, where A feels better. *If wrong*: if most rooms turn out to be one or two people mainly talking to the AIs, flip to C with A as its default.
 
-**ANS:** (by prorick)
-[Fill this in]
+**ANS:** (by ⟦HUMAN-NAME⟧)
+B, @huddle will trigger it. if a user accidently sends a message without @huddle, give them option next to message to ask ai.
 
 ---
 
 ### QST-ROOM-GUARDS: What can the host control, given anyone with the link can spend the host's credit?
-- Status: unanswered
+- Status: answered
 - Why asking: a link gets forwarded. Whoever holds it can post, and every AI reply spends the host's credit. The capped key (QST-KEY-CUSTODY) bounds the worst case across all rooms; this question is about control inside one room.
 - Need: pick a letter (or override — any shape answers)
 
@@ -136,8 +136,8 @@ Options:
 **Recommendation**: (by Keel 5.2, claude-opus-5-5, 2026-12-11)
 **B — host controls, no lobby.** *Rationale*: keeps joining to "open link, type a name" (your "very user intuitive") while giving the host a way out if a link leaks; the room meter makes cost visible. C protects more but stalls every guest on the host's attention. *Confidence*: 0.7 — because it depends on how widely you expect links to travel. *If wrong*: if links will be posted publicly (a class forum, a group chat of strangers), the lobby earns its friction — that is C.
 
-**ANS:** (by prorick)
-[Fill this in]
+**ANS:** (by ⟦HUMAN-NAME⟧)
+B
 
 ---
 

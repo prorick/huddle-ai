@@ -1,0 +1,95 @@
+[
+  {
+    "key": "prorick-huddle-ai:1::64453c56d0a9::0",
+    "adrPath": "docs/adr/0001-mission-and-architecture-a-shared-ai-room-anyone-can-join-by-link.md",
+    "adrNumber": 1,
+    "questionText": "What carries the room between people?",
+    "draftText": "B, check my existing projects in cis7000 folder to see the integration.",
+    "updatedAt": "2026-12-11T17:45:22.412Z",
+    "history": [
+      "B",
+      "B, chc",
+      "B, check my existing projects ",
+      "B, check my existing projects in cis"
+    ],
+    "totalOccurrences": 1,
+    "source": "panel",
+    "archivedAt": "2026-12-11T17:45:23.601Z",
+    "reason": "promoted"
+  },
+  {
+    "key": "prorick-huddle-ai:1::c40cfa662563::0",
+    "adrPath": "docs/adr/0001-mission-and-architecture-a-shared-ai-room-anyone-can-join-by-link.md",
+    "adrNumber": 1,
+    "questionText": "Where does the host's OpenRouter key live while guests use it?",
+    "draftText": "A",
+    "updatedAt": "2026-12-11T17:45:52.977Z",
+    "history": [
+      "S",
+      "",
+      "A",
+      "A\n"
+    ],
+    "totalOccurrences": 1,
+    "source": "panel",
+    "archivedAt": "2026-12-11T17:45:58.397Z",
+    "reason": "promoted"
+  },
+  {
+    "key": "prorick-huddle-ai:1::78055c512c3c::0",
+    "adrPath": "docs/adr/0001-mission-and-architecture-a-shared-ai-room-anyone-can-join-by-link.md",
+    "adrNumber": 1,
+    "questionText": "How do the two models take part in the room?",
+    "draftText": "Give option of A OR B.",
+    "updatedAt": "2026-12-11T17:46:31.180Z",
+    "history": [
+      "Give option of A",
+      "Give option of A and B",
+      "Give option of A and B."
+    ],
+    "totalOccurrences": 1,
+    "source": "panel",
+    "archivedAt": "2026-12-11T17:46:33.534Z",
+    "reason": "promoted"
+  },
+  {
+    "key": "prorick-huddle-ai:1::d178b76876c7::0",
+    "adrPath": "docs/adr/0001-mission-and-architecture-a-shared-ai-room-anyone-can-join-by-link.md",
+    "adrNumber": 1,
+    "questionText": "When does the AI reply in a room full of people?",
+    "draftText": "B, @huddle will trigger it. if a user accidently sends a message without @huddle, give them option next to message to ask ai.",
+    "updatedAt": "2026-12-11T17:47:37.950Z",
+    "history": [
+      "B, @huddle will trigger it. g",
+      "B, @huddle will trigger it. gv",
+      "B, @huddle will trigger it. if a user ac",
+      "B, @huddle will trigger it. if a user accidently sends a message without ",
+      "B, @huddle will trigger it. if a user accidently sends a message without @huff",
+      "B, @huddle will trigger it. if a user accidently sends a message without @huddle, give them option next to message to send to agent.",
+      "B, @huddle will trigger it. if a user accidently sends a message without @huddle, give them option next to message to send to mode.",
+      "B, @huddle will trigger it. if a user accidently sends a message without @huddle, give them option next to message to ask ao to mode.",
+      "B, @huddle will trigger it. if a user accidently sends a message without @huddle, give them option next to message to ask ai to mode.",
+      "B, @huddle will trigger it. if a user accidently sends a message without @huddle, give them option next to message to ask ai"
+    ],
+    "totalOccurrences": 1,
+    "source": "panel",
+    "archivedAt": "2026-12-11T17:47:38.635Z",
+    "reason": "promoted"
+  },
+  {
+    "key": "prorick-huddle-ai:1::aea357e59f41::0",
+    "adrPath": "docs/adr/0001-mission-and-architecture-a-shared-ai-room-anyone-can-join-by-link.md",
+    "adrNumber": 1,
+    "questionText": "What can the host control, given anyone with the link can spend the host's credit?",
+    "draftText": "B",
+    "updatedAt": "2026-12-11T17:48:05.177Z",
+    "history": [
+      "B",
+      "B\n"
+    ],
+    "totalOccurrences": 1,
+    "source": "panel",
+    "archivedAt": "2026-12-11T17:48:05.447Z",
+    "reason": "promoted"
+  }
+]
