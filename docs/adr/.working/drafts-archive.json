@@ -91,5 +91,39 @@
     "source": "panel",
     "archivedAt": "2026-12-11T17:48:05.447Z",
     "reason": "promoted"
+  },
+  {
+    "key": "prorick-huddle-ai:1::8376963e1a26::0",
+    "adrPath": "docs/adr/0001-mission-and-architecture-a-shared-ai-room-anyone-can-join-by-link.md",
+    "adrNumber": 1,
+    "questionText": "Where does an individual chat live — in your browser, or on the server?",
+    "draftText": "A",
+    "updatedAt": "2026-12-11T18:16:20.856Z",
+    "history": [],
+    "totalOccurrences": 1,
+    "source": "panel",
+    "archivedAt": "2026-12-11T18:16:22.047Z",
+    "reason": "promoted"
+  },
+  {
+    "key": "prorick-huddle-ai:1::718f8c11cdf4::0",
+    "adrPath": "docs/adr/0001-mission-and-architecture-a-shared-ai-room-anyone-can-join-by-link.md",
+    "adrNumber": 1,
+    "questionText": "Does a group room have exactly one AI, called Huddle?",
+    "draftText": "A. Also let the user creating the chat room the option to choose their model before creating the chat room! Otherwise choose the last used/default. ",
+    "updatedAt": "2026-12-11T18:17:18.395Z",
+    "history": [
+      "A. ",
+      "A. Also let the user creating the chat room to c",
+      "A. Also let the user creating the chat room the option to choose their model ",
+      "A. Also let the user creating the chat room the option to choose their model before creating the chat room.",
+      "A. Also let the user creating the chat room the option to choose their model before creating the chat room!",
+      "A. Also let the user creating the chat room the option to choose their model before creating the chat room! ",
+      "A. Also let the user creating the chat room the option to choose their model before creating the chat room! Otherwise choose the last used"
+    ],
+    "totalOccurrences": 1,
+    "source": "panel",
+    "archivedAt": "2026-12-11T18:17:18.645Z",
+    "reason": "promoted"
   }
 ]

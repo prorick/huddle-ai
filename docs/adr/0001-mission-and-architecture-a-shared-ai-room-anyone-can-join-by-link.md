@@ -146,7 +146,7 @@ B
 ---
 
 ### QST-INDIVIDUAL-HOME: Where does an individual chat live — in your browser, or on the server?
-- Status: unanswered
+- Status: answered
 - Why asking: an individual chat has no one to share with, so unlike a group room it does not *need* the server. This is the one place your "see if we can leverage local storage" fully applies. The choice decides whether individual chats open instantly or wait for Render to wake, and whether they follow you between devices.
 - Need: pick a letter (or override — any shape answers)
 
@@ -157,13 +157,13 @@ Options:
 **Recommendation**: (by Hearth 5.5, claude-opus-5-5, 2026-12-11)
 **A — in your browser.** *Rationale*: it keeps individual chats as fast and dependable as my-AI-harness (whose code in `src/` already does exactly this), and confines the server's cold start and the expiry rule to group rooms, the only place they are unavoidable. The chat list in the sidebar merges both: browser-held individual chats and the group rooms you have joined (their links are also remembered in localStorage). *Confidence*: 0.7 — because the cold-start cost is documented by Render and observed in your event-tracker README ("~30-60s"), but how often you switch devices is yours to know. *If wrong*: if you want your individual chats on both phone and laptop, that flips to **B**. A later "invite people" button could also turn a browser-held chat into a group room by uploading its history, without changing the choice now.
 
-**ANS:** (by Prothit)
-[Fill this in]   <!-- literal placeholder — parser-significant, do not paraphrase -->
+**ANS:** (by ⟦HUMAN-NAME⟧)
+A
 
 ---
 
 ### QST-GROUP-AI: Does a group room have exactly one AI, called Huddle?
-- Status: unanswered
+- Status: answered
 - Why asking: you wrote "Since there is one agent in chat, just do @huddle". I read that as **group rooms have one AI**, and the two-models-at-once part of the original request now lives in individual chats (two voices, or side by side). That changes the founding brief, so I would rather confirm than assume.
 - Need: pick a letter (or override — any shape answers)
 
@@ -174,8 +174,8 @@ Options:
 **Recommendation**: (by Hearth 5.5, claude-opus-5-5, 2026-12-11)
 **A — one AI, called Huddle.** *Rationale*: it is what your follow-up says ("there is one agent in chat"), one name makes `@huddle` unambiguous, and a busy group thread stays readable with one AI voice. *Confidence*: 0.75 — because your words are direct, but I cannot tell whether you meant "for now". *If wrong*: if you want group rooms to offer two models too, that is **B**. Since the two-voices rendering is built for individual chats anyway, adding it later costs little.
 
-**ANS:** (by Prothit)
-[Fill this in]   <!-- literal placeholder — parser-significant, do not paraphrase -->
+**ANS:** (by ⟦HUMAN-NAME⟧)
+A. Also let the user creating the chat room the option to choose their model before creating the chat room! Otherwise choose the last used/default.
 
 ---
 
