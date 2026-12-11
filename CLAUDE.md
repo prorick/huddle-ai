@@ -249,10 +249,10 @@ If the script was successfully used, append as comments how, and what the outcom
 Huddle, a sleek group-chat AI harness on OpenRouter: a host opens a **group** room with their own OpenRouter key and anyone with the link joins without one, or a user opens an **individual** chat with one model, two models in one thread, or two side by side. The page is static on GitHub Pages (https://prorick.github.io/huddle-ai/, `src/`); group rooms run through a Node server on Render with rooms in Neon Postgres.
 
 ### Current focus:
-Founding (2026-12-11): ADR-0001's Decision is filled, with two questions awaiting Prothit (QST-INDIVIDUAL-HOME, QST-GROUP-AI). Next come the build-plan ADR and the server plus Neon schema.
+Founding (2026-12-11): ADR-0001 is Accepted, with all seven questions answered. Next come the build-plan ADR and the server plus Neon schema.
 
 ### Key decisions made:
-- Mission and architecture (group vs individual chats, Render + Neon, host's key held encrypted on the server, `@huddle`, host controls, 14-day expiry) — see `docs/adr/0001-mission-and-architecture-a-shared-ai-room-anyone-can-join-by-link.md`
+- Mission and architecture (group rooms on Render + Neon with one AI `@huddle` and the host's key encrypted server-side; individual chats in the browser in three modes; host controls; 14-day expiry; model picked on the create screen, last-used pre-filled) — see `docs/adr/0001-mission-and-architecture-a-shared-ai-room-anyone-can-join-by-link.md`
 - Shared-origin hygiene: Huddle's localStorage key is `huddle-ai:v1` and its cache prefix `huddle-ai-shell-`, never my-AI-harness's — see the founding brief, `docs/inbox/2026-12-11-1741-founding-brief.md`
 
 ### Open questions:

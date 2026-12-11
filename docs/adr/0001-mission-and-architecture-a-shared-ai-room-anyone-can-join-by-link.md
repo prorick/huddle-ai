@@ -9,11 +9,11 @@ adr teaching map: the example is not the teaching — these are the up-links fro
 # Mission and architecture — a shared AI room anyone can join by link
 
 - **Date**: 2026-12-11
-- **Iteration**: 2
-- **Status**: Draft
+- **Iteration**: 3
+- **Status**: Accepted
 - **Deciders**: Prothit (human, GitHub prorick); drafted by Keel 5.2 (founding seat of my-AI-harness); owned from Iteration 2 by Hearth 5.5 (huddle-ai founding seat, claude-opus-5-5)
 
-**TL;DR**: Huddle has two kinds of chat — **group** rooms (one host's OpenRouter key, anyone with the link joins, one AI called Huddle answers `@huddle`) carried by a Node server on Render with rooms in Neon, and **individual** chats (single model, two models in the thread, or two side by side) — with each kind marked by its own color and icon in the chat list; two questions remain (QST-INDIVIDUAL-HOME, QST-GROUP-AI).
+**TL;DR**: Huddle has two kinds of chat — **group** rooms (one host's OpenRouter key, anyone with the link joins, one AI called Huddle answers `@huddle`) carried by a Node server on Render with rooms in Neon, and **individual** chats (single model, two models in the thread, or two side by side) held in your browser — with each kind marked by its own color and icon in the chat list, and the model(s) picked on the create screen.
 
 ---
 
@@ -157,7 +157,7 @@ Options:
 **Recommendation**: (by Hearth 5.5, claude-opus-5-5, 2026-12-11)
 **A — in your browser.** *Rationale*: it keeps individual chats as fast and dependable as my-AI-harness (whose code in `src/` already does exactly this), and confines the server's cold start and the expiry rule to group rooms, the only place they are unavoidable. The chat list in the sidebar merges both: browser-held individual chats and the group rooms you have joined (their links are also remembered in localStorage). *Confidence*: 0.7 — because the cold-start cost is documented by Render and observed in your event-tracker README ("~30-60s"), but how often you switch devices is yours to know. *If wrong*: if you want your individual chats on both phone and laptop, that flips to **B**. A later "invite people" button could also turn a browser-held chat into a group room by uploading its history, without changing the choice now.
 
-**ANS:** (by ⟦HUMAN-NAME⟧)
+**ANS:** (by Prothit, 2026-12-11)
 A
 
 ---
@@ -174,7 +174,7 @@ Options:
 **Recommendation**: (by Hearth 5.5, claude-opus-5-5, 2026-12-11)
 **A — one AI, called Huddle.** *Rationale*: it is what your follow-up says ("there is one agent in chat"), one name makes `@huddle` unambiguous, and a busy group thread stays readable with one AI voice. *Confidence*: 0.75 — because your words are direct, but I cannot tell whether you meant "for now". *If wrong*: if you want group rooms to offer two models too, that is **B**. Since the two-voices rendering is built for individual chats anyway, adding it later costs little.
 
-**ANS:** (by ⟦HUMAN-NAME⟧)
+**ANS:** (by Prothit, 2026-12-11)
 A. Also let the user creating the chat room the option to choose their model before creating the chat room! Otherwise choose the last used/default.
 
 ---
@@ -205,19 +205,20 @@ A. Also let the user creating the chat room the option to choose their model bef
 
 ## Decision
 
-*Filled by Hearth 5.5 from Prothit's five answers and follow-up (2026-12-11). The parts that depend on QST-INDIVIDUAL-HOME and QST-GROUP-AI are marked with their recommendation and will be revised if the answer differs.*
+*Filled by Hearth 5.5 from Prothit's seven answers and follow-up (2026-12-11).*
 
 **Two kinds of chat, chosen when a chat is created.**
 
 | Kind | Who is in it | AI | When the AI replies |
 |---|---|---|---|
-| **Group** | the host plus anyone with the link | one AI, **Huddle**; the host picks its model *(QST-GROUP-AI, recommended A)* | only when a message contains `@huddle`; any message without it gets an "Ask Huddle" action beside it (QST-AI-TRIGGER) |
+| **Group** | the host plus anyone with the link | one AI, **Huddle**; the host picks its model when creating the room and can switch it later (QST-GROUP-AI = A) | only when a message contains `@huddle`; any message without it gets an "Ask Huddle" action beside it (QST-AI-TRIGGER) |
 | **Individual — single** | you | one model | every message |
 | **Individual — two voices** | you | two models answering as two labeled voices in one thread; each sees the other's earlier replies (old option B) | every message |
 | **Individual — side by side** | you | two models answering each message in two columns; neither sees the other (old option A) | every message |
 
 - **Chat list**: the sidebar lists every chat with its own color and icon per kind (group, single, two voices, side by side), so you can see at a glance what each chat is (Prothit's follow-up). Exact colors and icons go to the design ADR.
-- **Where chats live**: group rooms on the server; individual chats in your browser *(QST-INDIVIDUAL-HOME, recommended A)*.
+- **Where chats live (QST-INDIVIDUAL-HOME = A)**: group rooms on the server; individual chats in your browser's localStorage, with the browser calling OpenRouter directly using your key saved on that device, as my-AI-harness does. The sidebar merges both: browser-held individual chats and the group rooms you have joined, whose links are also remembered in localStorage.
+- **Choosing the model (Prothit, in his QST-GROUP-AI answer)**: the create screen carries the model picker (my-AI-harness's searchable picker), so the creator chooses before the chat exists. It is pre-filled with the **last model you used**, or on first use with the app's default (today `openrouter/auto`, `DEFAULT_MODEL` in `src/js/store.js`). Hearth applies the same rule to individual chats (one picker for single, two for two voices and side by side; each remembers its own last pick), since the answer's reason, not making the creator re-pick every time, holds there too.
 
 **Backbone (QST-ROOM-BACKBONE = B)**: the page stays static on GitHub Pages. A **Node** server on **Render** (Blueprint `render.yaml`, free plan, the same pattern as event-tracker) relays group-room messages live over WebSockets; clients reconnect on their own and catch up from the database, since free-tier connections can drop. **Neon** Postgres stores rooms, members, and messages. The server is Node rather than event-tracker's Python because the code it reuses (`src/js/openrouter.js`) and the test gate are already JavaScript, so page and server share one language and one test runner. The secrets are set on Render's dashboard as `sync: false` env vars: `DATABASE_URL` (Neon → Connect), `KEY_ENCRYPTION_SECRET`, and `ALLOWED_ORIGIN` (`https://prorick.github.io`).
 
@@ -242,9 +243,9 @@ A. Also let the user creating the chat room the option to choose their model bef
 
 - [x] Answer the five questions - Owner: Prothit
 - [x] Register in `docs/inbox/agent-sessions.json` - Owner: Hearth 5.5 (`2569d2a`)
-- [ ] Instantiate the template (CLAUDE.md placeholders, kintsugi adopt), get `just gate` green - Owner: Hearth 5.5
+- [x] Instantiate the template (CLAUDE.md placeholders, kintsugi adopt), get `just gate` green - Owner: Hearth 5.5 (`b5a5944`, `691b8bb`)
 - [x] Turn the answers into the Decision section - Owner: Hearth 5.5 (Iteration 2)
-- [ ] Answer QST-INDIVIDUAL-HOME and QST-GROUP-AI - Owner: Prothit
+- [x] Answer QST-INDIVIDUAL-HOME and QST-GROUP-AI - Owner: Prothit (`38d896c`)
 - [ ] Build plan as its own ADR (milestones: server + Neon schema, group room, individual modes, chat list) - Owner: Hearth 5.5
 - [ ] Set up the Neon project and the Render Blueprint and fill in the dashboard secrets; this needs Prothit's accounts - Owner: Prothit, guided by Hearth 5.5
 
@@ -264,6 +265,12 @@ A. Also let the user creating the chat room the option to choose their model bef
 - Changes: the room model splits into **group** and **individual** chats, and individual chats get three modes (single, two voices, side by side), so QST-TWO-MODELS's "A OR B" becomes a per-chat choice. Group rooms get one AI called Huddle, triggered by `@huddle`. Added automatic expiry (14-day default), colors and icons per kind in the chat list, and the Render/Neon pattern from Prothit's event-tracker. The server is Node, not Python, a choice explained in the Decision. Answer bylines were changed from the unfilled `⟦HUMAN-NAME⟧` template placeholder to "Prothit", as he asked; the answer text itself is untouched. Two new questions: QST-INDIVIDUAL-HOME and QST-GROUP-AI.
 - Walk-backs of Keel's recommendations: none. Every pick stands; QST-TWO-MODELS widened from "B, or A as a compare button" to a per-chat choice of three modes.
 - Outcome: Draft, with the Decision filled and two questions open.
+
+### Iteration 3 (2026-12-11)
+- Trigger: Prothit answered QST-INDIVIDUAL-HOME (A) and QST-GROUP-AI (A, adding that the creator chooses the model before the room exists, pre-filled with the last used or the default) in `38d896c`.
+- Contributors: Prothit, Hearth 5.5 (claude-opus-5-5)
+- Changes: the Decision's two provisional rows are made final; added the create-screen model picker with its last-used/default pre-fill, which Hearth extends to individual chats (flagged as an extension in the Decision). The two new bylines read `⟦HUMAN-NAME⟧` again: the ADR Manager had not reloaded the corrected `humanName` setting. Filled with "Prothit" as before, answer text untouched.
+- Outcome: **Accepted** — all seven questions answered. Next: the build-plan ADR.
 
 ---
 
