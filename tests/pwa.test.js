@@ -168,7 +168,19 @@ test('the page links the manifest and its security policy lets the manifest and 
   const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
   assert.match(csp, /manifest-src 'self'/);
   assert.match(csp, /worker-src 'self'/);
-  assert.match(csp, /connect-src https:\/\/openrouter\.ai;/, 'and the network rule is unchanged: OpenRouter only');
   assert.match(html, /<link rel="manifest" href="manifest\.webmanifest">/);
   assert.match(html, /<link rel="apple-touch-icon" href="icons\/apple-touch-icon\.png">/);
+});
+
+test('the page may talk to OpenRouter and to the room server named in config.js — and nowhere else', async () => {
+  // The key lives in localStorage, so the network rule is the last line of
+  // defence. The room server's address is set in two places (config.js and
+  // this policy); if they drift apart, every room silently fails to connect.
+  const { PRODUCTION_SERVER, LOCAL_SERVER, serverUrlFor } = await import('../src/js/config.js');
+  const csp = read('index.html').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  const connect = csp.match(/connect-src ([^;]+);/)[1].split(/\s+/).sort();
+  assert.deepEqual(connect, ['https://openrouter.ai', new URL(PRODUCTION_SERVER).origin, new URL(LOCAL_SERVER).origin].sort());
+  assert.equal(serverUrlFor('prorick.github.io'), PRODUCTION_SERVER);
+  assert.equal(serverUrlFor('localhost'), LOCAL_SERVER, 'served locally, the page uses a local room server');
+  assert.ok(PRODUCTION_SERVER.startsWith('https://'), 'room traffic carries member tokens: never over plain http in production');
 });

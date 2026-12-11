@@ -13,6 +13,11 @@ import {
   recentFirst,
   titleFrom,
   TITLE_MAX,
+  modelsFor,
+  rememberRoom,
+  forgetRoom,
+  sidebarItems,
+  roomKey,
 } from '../src/js/store.js';
 
 // A stand-in for window.localStorage: same three methods, same string-only
@@ -124,7 +129,58 @@ test('an entry with missing or damaged parts loads what is sound and drops the r
   assert.equal(state.settings.model, DEFAULT_MODEL);
   assert.equal(state.settings.thinking, true, 'an entry saved before the thinking switch existed gets it switched on');
   assert.equal(state.activeId, null, 'an active id that points nowhere is cleared');
-  assert.deepEqual(state.conversations, [{ id: 'ok', title: 'Kept', createdAt: 1, updatedAt: 2, messages: [{ role: 'user', content: 'hi' }] }]);
+  // Saved before chats had kinds, it is a one-model chat.
+  assert.deepEqual(state.conversations, [{ id: 'ok', kind: 'single', title: 'Kept', createdAt: 1, updatedAt: 2, messages: [{ role: 'user', content: 'hi' }] }]);
+  assert.deepEqual(state.rooms, []);
+  assert.deepEqual(state.settings.pairModels, [DEFAULT_MODEL, DEFAULT_MODEL]);
+});
+
+test('two-model chats keep their kind, both models, and which model wrote each reply, through a reload', () => {
+  const storage = new MemoryStorage();
+  const { state } = createStore(storage).load();
+  const duo = createConversation({ id: 'd', now: 1, kind: 'duo', models: ['a/one', 'b/two'] });
+  appendMessage(duo, { role: 'user', content: 'Hi' }, 2);
+  appendMessage(duo, { role: 'assistant', content: 'Hello', slot: 0, model: 'a/one' }, 3);
+  appendMessage(duo, { role: 'assistant', content: 'Hey', slot: 1, model: 'b/two' }, 4);
+  state.conversations.push(duo);
+  createStore(storage).save(state);
+
+  const back = createStore(storage).load().state.conversations[0];
+  assert.equal(back.kind, 'duo');
+  assert.deepEqual(back.models, ['a/one', 'b/two']);
+  assert.deepEqual(back.messages.map((m) => m.slot), [undefined, 0, 1]);
+  assert.deepEqual(modelsFor(state, back), ['a/one', 'b/two']);
+});
+
+test('changing one column’s model changes that column, and is what the next two-model chat starts with', () => {
+  const { state } = createStore(new MemoryStorage()).load();
+  const side = createConversation({ id: 's', kind: 'side', models: ['a/one', 'b/two'] });
+  chooseModel(state, side, 'c/three', 1);
+  assert.deepEqual(side.models, ['a/one', 'c/three']);
+  assert.deepEqual(state.settings.pairModels, [DEFAULT_MODEL, 'c/three']);
+  assert.equal(state.settings.model, DEFAULT_MODEL, 'the one-model default is untouched');
+});
+
+test('a joined room is remembered with its token, is listed with the chats, and can be forgotten', () => {
+  const storage = new MemoryStorage();
+  const { state } = createStore(storage).load();
+  const chat = createConversation({ id: 'c', now: 100 });
+  state.conversations.push(chat);
+  rememberRoom(state, { room: { id: 'R1', name: 'Study group', invite: 'inv' }, you: { id: 'me', role: 'guest' }, token: 'secret-token' }, 200);
+  // The same link opened again refreshes the entry rather than adding a second.
+  rememberRoom(state, { room: { id: 'R1', name: 'Study group', invite: 'inv' }, you: { id: 'me2', role: 'guest' }, token: 'newer-token' }, 300);
+  state.activeId = roomKey('R1');
+  createStore(storage).save(state);
+
+  const back = createStore(storage).load().state;
+  assert.equal(back.rooms.length, 1);
+  assert.equal(back.rooms[0].token, 'newer-token');
+  assert.equal(back.activeId, 'room:R1');
+  assert.deepEqual(sidebarItems(back).map((i) => [i.kind, i.title]), [['group', 'Study group'], ['single', 'New chat']]);
+
+  forgetRoom(back, 'R1');
+  assert.deepEqual(back.rooms, []);
+  assert.equal(back.activeId, 'c', 'the most recent chat left opens');
 });
 
 test('a conversation is titled from the first message, on one line, cut at a word', () => {

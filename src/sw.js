@@ -7,8 +7,9 @@
 // copy that was fetched is served instead.
 //
 // It only ever answers GET requests for this site's own files, inside its own
-// folder. Requests to OpenRouter never pass through it: they carry the API key
-// and the conversation, and neither belongs in a cache.
+// folder. Requests to OpenRouter and to Huddle's room server never pass
+// through it: they carry the API key, member tokens and the conversation, and
+// none of those belongs in a cache.
 
 const CACHE = 'huddle-ai-shell-v1';
 // GitHub Pages serves every project site of an account from one origin, and
@@ -29,6 +30,9 @@ const SHELL = [
   'js/render.js',
   'js/thinking.js',
   'js/models.js',
+  'js/modes.js',
+  'js/room.js',
+  'js/config.js',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
