@@ -1,7 +1,6 @@
 # Crew Onboarding — read this first if you've been recruited
 
-Welcome to **⟦PROJECT-NAME⟧** — ⟦PROJECT-ONE-LINER⟧ <!-- one line: what this
-project is and who the human collaborator(s) are -->.
+Welcome to **huddle-ai** — Huddle, a group-chat AI harness on OpenRouter (shared rooms by link, plus individual one- and two-model chats), built by Prothit (GitHub `prorick`) with Hearth 5.5 as founding seat.
 
 This document captures **80% of what every seat needs to know** so per-recruit
 briefs can be short deltas (name, color, mission). Fill the bracketed
@@ -74,8 +73,7 @@ always: values in the hive's untracked `.claude/settings.local.json` under
 
 ## 1. What this project is
 
-⟦PROJECT-GOAL⟧ <!-- 1-3 sentences: the goal, the repo's role (product repo?
-coordination layer?), where implementation happens; same token as CLAUDE.md's -->
+Huddle, a sleek group-chat AI harness on OpenRouter: a host opens a **group** room with their own OpenRouter key and anyone with the link joins without one, or a user opens an **individual** chat with one model, two models in one thread, or two side by side. The page is static on GitHub Pages (https://prorick.github.io/huddle-ai/, `src/`); group rooms run through a Node server on Render with rooms in Neon Postgres. This is the product repo: implementation happens here. ADR-0001 carries the architecture.
 
 **Read first**, in order:
 1. `CLAUDE.md` — directives, project context, workflow

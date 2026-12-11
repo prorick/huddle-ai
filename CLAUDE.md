@@ -1,19 +1,9 @@
 # CLAUDE.md - Project Guidance
 
-> **Instantiating this template?** Placeholders look like ⟦THIS⟧ — fill-and-delete
-> each one (grep-proof on purpose; `just instantiate-check` reports which remain
-> and passes only when none do). Square-bracket text elsewhere is either a
-> per-document mold slot (filled at each mint, not at birth) or the frozen
-> dialogue placeholder `[Fill this in]` — never convert those. *(This note is
-> visible text, not an HTML comment, because the harness strips block comments
-> from the CLAUDE.md it serves at session start — a cold instantiator proved the
-> instructions were sitting exactly where their audience could not see them.
-> Delete this block when instantiation is done.)*
-
-- **Project**: ⟦PROJECT-NAME⟧
-- **Human**: ⟦HUMANS⟧
-- **AI**: ⟦AI-SEATS⟧ <!-- with the crew layer, the roster lives in docs/inbox/agent-sessions.json; name the coordinator seat here -->
-- **Last Updated**: ⟦LAST-UPDATED⟧
+- **Project**: huddle-ai (Huddle)
+- **Human**: Prothit (GitHub `prorick`)
+- **AI**: Hearth 5.5 (claude-opus-5-5) — founding and coordinator seat; the roster lives in `docs/inbox/agent-sessions.json`
+- **Last Updated**: 2026-12-11
 
 ---
 
@@ -98,15 +88,15 @@ Tests should:
 **RUN THIS PROJECT'S VERIFICATION GATE BEFORE EVERY COMMIT**
 
 Before serving any change:
-1. Run the project's verification gate: ⟦VERIFICATION-GATE⟧ <!-- test suite, build, linter, or a combination; e.g. `npm test`, `uv run pytest`, `hugo && bin/check` -->
+1. Run the project's verification gate: `just gate` (template instantiation check + crew-registry validation + `node --test "tests/*.test.js"`)
 2. Fix any failures before committing
 3. Never serve changes with a failing gate
 
-**Why**: ⟦GATE-WHY⟧ <!-- state what this project's gate actually catches — real classes of bug, real numbers if you have them. A directive that names a real gate gets followed; an unfollowable one teaches every seat that directives are decorative, and that lesson generalizes. -->
+**Why**: the same Node tests gate the GitHub Pages deploy (`.github/workflows/pages.yml`), so a red gate here means a broken page in production. As of 2026-12-11 they are 58 tests inherited from my-AI-harness, covering real bug classes: model output reaching the DOM as anything but text nodes (`markdown.test.js`), the stream parser and rate-limit retry (`openrouter.test.js`), the saved-chat store (`store.test.js`), and the service worker deleting **my-AI-harness's** offline cache, which shares the `prorick.github.io` origin (`pwa.test.js`). Server tests join the gate when the server lands (ADR-0001).
 
 **Process**:
 ```bash
-⟦VERIFICATION-GATE⟧            # Must be green before commit
+just gate                      # Must be green before commit
 git add <explicit paths>       # never -A: stage by path, commit by pathspec — see CONVENTIONS.md, shared-worktree awareness
 git commit -m "..." -- <paths>
 ```
@@ -256,13 +246,14 @@ If the script was successfully used, append as comments how, and what the outcom
 ## Project Context
 
 ### What we're building:
-⟦PROJECT-GOAL⟧ <!-- 1-3 sentences; same token as ONBOARDING's — one text serves both -->
+Huddle, a sleek group-chat AI harness on OpenRouter: a host opens a **group** room with their own OpenRouter key and anyone with the link joins without one, or a user opens an **individual** chat with one model, two models in one thread, or two side by side. The page is static on GitHub Pages (https://prorick.github.io/huddle-ai/, `src/`); group rooms run through a Node server on Render with rooms in Neon Postgres.
 
 ### Current focus:
-⟦CURRENT-FOCUS⟧
+Founding (2026-12-11): ADR-0001's Decision is filled, with two questions awaiting Prothit (QST-INDIVIDUAL-HOME, QST-GROUP-AI). Next come the build-plan ADR and the server plus Neon schema.
 
 ### Key decisions made:
-*(List ADRs here as they land, e.g. `- Auth approach — see docs/adr/0001-*.md`. Empty at birth is healthy.)*
+- Mission and architecture (group vs individual chats, Render + Neon, host's key held encrypted on the server, `@huddle`, host controls, 14-day expiry) — see `docs/adr/0001-mission-and-architecture-a-shared-ai-room-anyone-can-join-by-link.md`
+- Shared-origin hygiene: Huddle's localStorage key is `huddle-ai:v1` and its cache prefix `huddle-ai-shell-`, never my-AI-harness's — see the founding brief, `docs/inbox/2026-12-11-1741-founding-brief.md`
 
 ### Open questions:
 ```bash
