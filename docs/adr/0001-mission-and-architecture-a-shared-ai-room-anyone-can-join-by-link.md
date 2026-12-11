@@ -9,11 +9,11 @@ adr teaching map: the example is not the teaching — these are the up-links fro
 # Mission and architecture — a shared AI room anyone can join by link
 
 - **Date**: 2026-12-11
-- **Iteration**: 1
+- **Iteration**: 2
 - **Status**: Draft
-- **Deciders**: prorick (human); drafted by Keel 5.2 (founding seat of my-AI-harness) and handed to this repo's founding seat, who owns it from here
+- **Deciders**: Prothit (human, GitHub prorick); drafted by Keel 5.2 (founding seat of my-AI-harness); owned from Iteration 2 by Hearth 5.5 (huddle-ai founding seat, claude-opus-5-5)
 
-**TL;DR**: Huddle is a group-chat room — one host opens it with their own OpenRouter key, anyone with the link joins without a key, and two AI models take part at once; localStorage alone cannot carry a room between people, so a small server (Render) and database (Neon) are the proposed backbone, pending the five questions below.
+**TL;DR**: Huddle has two kinds of chat — **group** rooms (one host's OpenRouter key, anyone with the link joins, one AI called Huddle answers `@huddle`) carried by a Node server on Render with rooms in Neon, and **individual** chats (single model, two models in the thread, or two side by side) — with each kind marked by its own color and icon in the chat list; two questions remain (QST-INDIVIDUAL-HOME, QST-GROUP-AI).
 
 ---
 
@@ -26,6 +26,10 @@ adr teaching map: the example is not the teaching — these are the up-links fro
 Decided before this ADR (prorick, same conversation): repo name **huddle-ai**; started from the ADRs4AI template plus **my-AI-harness's code** (not a copy of that repo); founding seat on **claude-opus-5-5**.
 
 **Agency Grant**: "Help me … set me up" — set up the repo and the decisions; the founding seat builds once the questions below are answered.
+
+**Follow-up** (Prothit to Hearth 5.5, 2026-12-11, in the founding session — after the five answers, in reply to Hearth's doubts about "A OR B", `@huddle`, key expiry, and the existing projects):
+
+> So the user can do individual or group chats. For individual chats, we can give the user the option of A or B. So when a user creates a new chat room, they decide group or individual. If individual, Then they choose multi agent convo, side by side, or single agent convo. I want that customizability, and on the chats tab on the side, have a different color/logo so the user knows what kind of chat it is! Since there is one agent in chat, just do @huddle. Yes do an automatic expiry. Yes check how I am already using Render and Neon in existing projects. My name is Prothit, so use that as Human Name.
 
 ---
 
@@ -64,7 +68,7 @@ Options:
 **Recommendation**: (by Keel 5.2, claude-opus-5-5, 2026-12-11)
 **B — Render server, rooms in Neon.** *Rationale*: "anyone can join with that link" implies the room outlives any one person's tab, which rules out A in practice; C's memory is wiped on every free-tier sleep, which would happen between most uses. B is exactly the fallback you named, and both free tiers cover a class-project load. *Confidence*: 0.8 — because the localStorage limit is certain and the free-tier facts are from the vendors' current docs, but I have not deployed to either service. *If wrong*: if the one-minute cold start turns out to be unacceptable in use and no paid tier is possible, that flips toward A for short live sessions; if rooms only ever need to last one sitting, C is the lighter build.
 
-**ANS:** (by ⟦HUMAN-NAME⟧)
+**ANS:** (by Prothit, 2026-12-11)
 B, check my existing projects in cis7000 folder to see the integration.
 
 ---
@@ -82,7 +86,7 @@ Options:
 **Recommendation**: (by Keel 5.2, claude-opus-5-5, 2026-12-11)
 **A — the server holds it, encrypted, deleted when the room closes; the host uses a dedicated key with a credit limit.** *Rationale*: it is the only option where guests can talk to the AI with the host away, and the dedicated capped key bounds the damage if the server were ever breached. B is the right call if key custody matters more than availability. *Confidence*: 0.7 — because the trade is a values call (availability vs. where the key sits), not a technical one. *If wrong*: if you or your professor would rather the key never leave your own device, that flips to B, and the design must then show guests clearly when the host is offline.
 
-**ANS:** (by ⟦HUMAN-NAME⟧)
+**ANS:** (by Prothit, 2026-12-11)
 A
 
 ---
@@ -100,7 +104,7 @@ Options:
 **Recommendation**: (by Keel 5.2, claude-opus-5-5, 2026-12-11)
 **B — two voices in the thread.** *Rationale*: it is the shape of a group chat (the models are participants, not a comparison tool), it answers "at the same time" literally (both stream at once), and it reads the same on a phone as on a laptop. *Confidence*: 0.6 — because what you meant by "at the same time" is yours to say. *If wrong*: if the point is comparing two models' answers to the same question, that is A (or a "compare" button on top of B).
 
-**ANS:** (by ⟦HUMAN-NAME⟧)
+**ANS:** (by Prothit, 2026-12-11)
 Give option of A OR B.
 
 ---
@@ -118,7 +122,7 @@ Options:
 **Recommendation**: (by Keel 5.2, claude-opus-5-5, 2026-12-11)
 **B — when called, by mention or button.** *Rationale*: it keeps people's conversation readable, makes every AI reply (and its cost) intentional, and the mention syntax doubles as the way to ask one model instead of both. *Confidence*: 0.7 — because group chats with bots usually work this way, but your rooms may be mostly one person plus AIs, where A feels better. *If wrong*: if most rooms turn out to be one or two people mainly talking to the AIs, flip to C with A as its default.
 
-**ANS:** (by ⟦HUMAN-NAME⟧)
+**ANS:** (by Prothit, 2026-12-11)
 B, @huddle will trigger it. if a user accidently sends a message without @huddle, give them option next to message to ask ai.
 
 ---
@@ -136,12 +140,53 @@ Options:
 **Recommendation**: (by Keel 5.2, claude-opus-5-5, 2026-12-11)
 **B — host controls, no lobby.** *Rationale*: keeps joining to "open link, type a name" (your "very user intuitive") while giving the host a way out if a link leaks; the room meter makes cost visible. C protects more but stalls every guest on the host's attention. *Confidence*: 0.7 — because it depends on how widely you expect links to travel. *If wrong*: if links will be posted publicly (a class forum, a group chat of strangers), the lobby earns its friction — that is C.
 
-**ANS:** (by ⟦HUMAN-NAME⟧)
+**ANS:** (by Prothit, 2026-12-11)
 B
 
 ---
 
+### QST-INDIVIDUAL-HOME: Where does an individual chat live — in your browser, or on the server?
+- Status: unanswered
+- Why asking: an individual chat has no one to share with, so unlike a group room it does not *need* the server. This is the one place your "see if we can leverage local storage" fully applies. The choice decides whether individual chats open instantly or wait for Render to wake, and whether they follow you between devices.
+- Need: pick a letter (or override — any shape answers)
+
+Options:
+- **A — in your browser**: works like my-AI-harness. The chat is saved in this browser's localStorage, and the browser calls OpenRouter directly with your key, which is saved on this device only (it is your own key and only you use the chat). Opens instantly with no server wake-up (up to about a minute on Render's free tier after 15 idle minutes), keeps working if Render is down, and uses no Neon space. But the chat exists only on this device and browser; your phone will not see your laptop's chats.
+- **B — on the server, like groups**: the chat is saved in Neon and the server calls OpenRouter with your key stored encrypted, exactly as in a group room. Without accounts, "any device" means "anyone holding the chat's private link", so it works from your phone if you open the same link. Every individual chat then waits on Render's cold start and falls under the automatic expiry.
+
+**Recommendation**: (by Hearth 5.5, claude-opus-5-5, 2026-12-11)
+**A — in your browser.** *Rationale*: it keeps individual chats as fast and dependable as my-AI-harness (whose code in `src/` already does exactly this), and confines the server's cold start and the expiry rule to group rooms, the only place they are unavoidable. The chat list in the sidebar merges both: browser-held individual chats and the group rooms you have joined (their links are also remembered in localStorage). *Confidence*: 0.7 — because the cold-start cost is documented by Render and observed in your event-tracker README ("~30-60s"), but how often you switch devices is yours to know. *If wrong*: if you want your individual chats on both phone and laptop, that flips to **B**. A later "invite people" button could also turn a browser-held chat into a group room by uploading its history, without changing the choice now.
+
+**ANS:** (by Prothit)
+[Fill this in]   <!-- literal placeholder — parser-significant, do not paraphrase -->
+
+---
+
+### QST-GROUP-AI: Does a group room have exactly one AI, called Huddle?
+- Status: unanswered
+- Why asking: you wrote "Since there is one agent in chat, just do @huddle". I read that as **group rooms have one AI**, and the two-models-at-once part of the original request now lives in individual chats (two voices, or side by side). That changes the founding brief, so I would rather confirm than assume.
+- Need: pick a letter (or override — any shape answers)
+
+Options:
+- **A — one AI, called Huddle**: the host picks which model powers Huddle when creating the room and can switch it later. `@huddle` anywhere in a message calls it, and a message without it shows an "Ask Huddle" action next to it. Huddle's replies carry a small tag naming the model behind it.
+- **B — the host chooses one or two**: as A by default, but the host can make a group room a duo. `@huddle` then calls both, and they answer as two labeled voices (reusing the individual chat's two-voices rendering). Each call costs two replies.
+
+**Recommendation**: (by Hearth 5.5, claude-opus-5-5, 2026-12-11)
+**A — one AI, called Huddle.** *Rationale*: it is what your follow-up says ("there is one agent in chat"), one name makes `@huddle` unambiguous, and a busy group thread stays readable with one AI voice. *Confidence*: 0.75 — because your words are direct, but I cannot tell whether you meant "for now". *If wrong*: if you want group rooms to offer two models too, that is **B**. Since the two-voices rendering is built for individual chats anyway, adding it later costs little.
+
+**ANS:** (by Prothit)
+[Fill this in]   <!-- literal placeholder — parser-significant, do not paraphrase -->
+
+---
+
 ## Supporting Materials
+
+### FIL: Prothit's existing Render + Neon integrations (read 2026-12-11, per QST-ROOM-BACKBONE's answer)
+- `../event-tracker/render.yaml` — a Render **Blueprint** (New → Blueprint → repo), `plan: free`. Secrets are declared as `envVars` with `sync: false` and filled in on Render's dashboard, never committed: `DATABASE_URL` (Neon → project → Connect, the `postgresql://` string), `NEON_AUTH_BASE_URL`, and `PUBLIC_URL` (the service's own `onrender.com` URL, which is set after the first deploy and then redeployed).
+- `../event-tracker/server.py` — `psycopg.connect(DATABASE_URL)`, failing loudly with a pointer to the README when the variable is missing. Neon Auth (JWT) gives users private lists there; **Huddle does not need it** (no accounts; a room is its unguessable link).
+- `../event-tracker/render.yaml` comment, and `../first-instrument-mcp/render.yaml`: *"buildCommand bypasses pyproject, so the pin must live in BOTH places"*. This was caught twice. Huddle avoids it by building with `npm ci`, which reads only `package.json` and `package-lock.json`, so the dependency list lives in one place.
+- `../first-instrument-mcp/docs/adr/0003-deploy-render-free-tier.md` — the same free-tier stance ("first call after a nap takes ~30s… know it, don't fear it").
+- `../job-search-harness/docs/adr/0001-*.md` (QST-NEON-PATH) — the same conclusion this ADR reached: a browser cannot hold a Neon connection string, so Neon always sits behind a server.
 
 ### FIL: code inherited from my-AI-harness
 - `src/js/openrouter.js` — streaming, reasoning ("thinking"), automatic retry of rate limits (my-AI-harness ADR-0004); on the server it can be reused nearly as-is, since Node 22 has `fetch`.
@@ -160,7 +205,29 @@ B
 
 ## Decision
 
-*Pending the answers above. The founding seat fills this in when they land.*
+*Filled by Hearth 5.5 from Prothit's five answers and follow-up (2026-12-11). The parts that depend on QST-INDIVIDUAL-HOME and QST-GROUP-AI are marked with their recommendation and will be revised if the answer differs.*
+
+**Two kinds of chat, chosen when a chat is created.**
+
+| Kind | Who is in it | AI | When the AI replies |
+|---|---|---|---|
+| **Group** | the host plus anyone with the link | one AI, **Huddle**; the host picks its model *(QST-GROUP-AI, recommended A)* | only when a message contains `@huddle`; any message without it gets an "Ask Huddle" action beside it (QST-AI-TRIGGER) |
+| **Individual — single** | you | one model | every message |
+| **Individual — two voices** | you | two models answering as two labeled voices in one thread; each sees the other's earlier replies (old option B) | every message |
+| **Individual — side by side** | you | two models answering each message in two columns; neither sees the other (old option A) | every message |
+
+- **Chat list**: the sidebar lists every chat with its own color and icon per kind (group, single, two voices, side by side), so you can see at a glance what each chat is (Prothit's follow-up). Exact colors and icons go to the design ADR.
+- **Where chats live**: group rooms on the server; individual chats in your browser *(QST-INDIVIDUAL-HOME, recommended A)*.
+
+**Backbone (QST-ROOM-BACKBONE = B)**: the page stays static on GitHub Pages. A **Node** server on **Render** (Blueprint `render.yaml`, free plan, the same pattern as event-tracker) relays group-room messages live over WebSockets; clients reconnect on their own and catch up from the database, since free-tier connections can drop. **Neon** Postgres stores rooms, members, and messages. The server is Node rather than event-tracker's Python because the code it reuses (`src/js/openrouter.js`) and the test gate are already JavaScript, so page and server share one language and one test runner. The secrets are set on Render's dashboard as `sync: false` env vars: `DATABASE_URL` (Neon → Connect), `KEY_ENCRYPTION_SECRET`, and `ALLOWED_ORIGIN` (`https://prorick.github.io`).
+
+**The host's key (QST-KEY-CUSTODY = A)**: when the host creates a group room, they paste their OpenRouter key. The server stores it encrypted (AES-256-GCM; the encryption secret lives only in Render's environment, never in Neon), makes every OpenRouter call for the room, and streams replies to everyone. Guests never receive it. The setup screen tells the host to create a **dedicated Huddle key with a credit limit** on openrouter.ai.
+
+**Automatic expiry (Prothit: "Yes do an automatic expiry")**: a group room with no new message for **14 days** is deleted, along with its stored key and messages. Closing the room deletes it at once. The room shows how long until it expires. The 14 days is a default and changing it is a one-line edit: name a different number and it changes.
+
+**Host controls (QST-ROOM-GUARDS = B)**: the host can remove a person, make a new link (the old one stops working), and set a spending limit for the room, shown as a meter. The server enforces the limit using the cost OpenRouter reports for each reply. No lobby.
+
+**Carried over from my-AI-harness, unchanged in spirit**: everything other people write reaches the page only as text nodes (the safe markdown renderer), and streaming, the "thinking" view, automatic retry, and the searchable model picker are reused rather than rebuilt.
 
 ---
 
@@ -173,9 +240,13 @@ B
 
 ## Action Items
 
-- [ ] Answer the five questions - Owner: prorick
-- [ ] Register in `docs/inbox/agent-sessions.json`, instantiate the template (CLAUDE.md placeholders, kintsugi adopt), get `just gate` green - Owner: founding seat
-- [ ] Turn the answers into the Decision section and a build plan - Owner: founding seat
+- [x] Answer the five questions - Owner: Prothit
+- [x] Register in `docs/inbox/agent-sessions.json` - Owner: Hearth 5.5 (`2569d2a`)
+- [ ] Instantiate the template (CLAUDE.md placeholders, kintsugi adopt), get `just gate` green - Owner: Hearth 5.5
+- [x] Turn the answers into the Decision section - Owner: Hearth 5.5 (Iteration 2)
+- [ ] Answer QST-INDIVIDUAL-HOME and QST-GROUP-AI - Owner: Prothit
+- [ ] Build plan as its own ADR (milestones: server + Neon schema, group room, individual modes, chat list) - Owner: Hearth 5.5
+- [ ] Set up the Neon project and the Render Blueprint and fill in the dashboard secrets; this needs Prothit's accounts - Owner: Prothit, guided by Hearth 5.5
 
 ---
 
@@ -186,6 +257,13 @@ B
 - Contributors: prorick, Keel 5.2 (my-AI-harness founding seat, running on claude-opus-5-5 at the time)
 - Changes: repo created from the ADRs4AI template; my-AI-harness code copied in and renamed for the shared origin; this ADR drafted with five founding questions.
 - Outcome: Draft, handed to huddle-ai's founding seat.
+
+### Iteration 2 (2026-12-11)
+- Trigger: Prothit's five answers (`812574b`) and his follow-up in the founding session (quoted under Originating Context).
+- Contributors: Prothit, Hearth 5.5 (claude-opus-5-5)
+- Changes: the room model splits into **group** and **individual** chats, and individual chats get three modes (single, two voices, side by side), so QST-TWO-MODELS's "A OR B" becomes a per-chat choice. Group rooms get one AI called Huddle, triggered by `@huddle`. Added automatic expiry (14-day default), colors and icons per kind in the chat list, and the Render/Neon pattern from Prothit's event-tracker. The server is Node, not Python, a choice explained in the Decision. Answer bylines were changed from the unfilled `⟦HUMAN-NAME⟧` template placeholder to "Prothit", as he asked; the answer text itself is untouched. Two new questions: QST-INDIVIDUAL-HOME and QST-GROUP-AI.
+- Walk-backs of Keel's recommendations: none. Every pick stands; QST-TWO-MODELS widened from "B, or A as a compare button" to a per-chat choice of three modes.
+- Outcome: Draft, with the Decision filled and two questions open.
 
 ---
 
