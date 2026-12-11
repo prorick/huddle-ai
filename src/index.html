@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The API key lives in localStorage, so the page is locked down: scripts and
+       styles from this site only, network calls to OpenRouter only (ADR-0001). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://openrouter.ai; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>Huddle</title>
+  <meta name="description" content="A clean chat page for OpenRouter. Your key and your conversations stay in this browser.">
+  <!-- Installable app (ADR-0003): manifest, icons, and the colour of the window chrome. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151514" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Huddle">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Conversations">
+      <div class="sidebar-head">
+        <span class="brand">huddle</span>
+        <button type="button" class="btn" id="new-chat">New chat</button>
+      </div>
+      <nav class="conv-list" id="conversations"></nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-actions">
+          <button type="button" class="btn quiet" id="open-settings">Settings</button>
+          <!-- Shown only when the browser offers to install the page as an app. -->
+          <button type="button" class="btn quiet" id="install" hidden>Install app</button>
+        </div>
+        <p class="fineprint">Saved in this browser only.</p>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn" id="toggle-sidebar" aria-label="Show conversations">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <!-- Clicking the title renames the chat (ADR-0005). -->
+        <h1 class="chat-title"><button type="button" class="title-btn" id="chat-title" title="Rename this chat" disabled>New chat</button></h1>
+        <button type="button" class="model-btn" id="model" aria-haspopup="dialog" title="Choose the model">
+          <span class="sr-only">Model: </span><span id="model-label">Auto</span>
+          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M6 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </header>
+
+      <div class="notice" id="notice" role="status" hidden>
+        <span id="notice-text"></span>
+        <button type="button" class="link-btn" id="notice-close">Dismiss</button>
+      </div>
+
+      <section class="messages" id="messages" aria-label="Conversation" tabindex="-1"></section>
+
+      <form class="composer" id="composer">
+        <div class="composer-box">
+          <textarea id="input" rows="1" placeholder="Message" aria-label="Message" autofocus></textarea>
+          <!-- ADR-0002, QST-THINKING-DEFAULT = C: chosen per message, on by default. -->
+          <button type="button" class="think" id="think" aria-pressed="true" title="Ask the model to think before it answers. You can open its thinking above the reply. Uses more tokens and takes longer.">
+            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M7.5 15.5h5M8.3 18h3.4M10 2.5a5.2 5.2 0 0 0-3.1 9.4c.5.4.8 1 .8 1.6h4.6c0-.6.3-1.2.8-1.6A5.2 5.2 0 0 0 10 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Think</span>
+          </button>
+          <button type="submit" class="send" id="send" aria-label="Send" disabled>
+            <svg class="icon-send" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="icon-stop" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="5.5" y="5.5" width="9" height="9" rx="2" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <p class="fineprint">Enter to send · Shift + Enter for a new line</p>
+      </form>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="settings" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <h2 id="settings-title">Settings</h2>
+
+      <label class="field">
+        <span class="field-label">OpenRouter API key</span>
+        <span class="field-row">
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…">
+          <button type="button" class="btn quiet" id="toggle-key">Show</button>
+        </span>
+        <span class="field-help">Kept in this browser and sent only to openrouter.ai. Get one at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a>.</span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">System prompt <span class="optional">optional</span></span>
+        <textarea id="system-prompt" rows="4" placeholder="How the model should behave in every conversation."></textarea>
+      </label>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn danger" id="clear-all">Delete all conversations</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn quiet" id="cancel-settings">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The model picker (ADR-0005): search OpenRouter's list, or type any model id. -->
+  <dialog class="dialog picker" id="model-picker" aria-labelledby="model-picker-title">
+    <div class="picker-head">
+      <h2 id="model-picker-title">Model</h2>
+      <input id="model-search" type="search" role="combobox" aria-controls="model-options" aria-expanded="true" aria-autocomplete="list"
+             placeholder="Search models, or type a model id" spellcheck="false" autocomplete="off" autocapitalize="off">
+    </div>
+    <ul class="picker-list" id="model-options" role="listbox" aria-label="Models"></ul>
+    <p class="picker-status" id="model-status" role="status"></p>
+  </dialog>
+
+  <dialog class="dialog" id="rename" aria-labelledby="rename-title">
+    <form id="rename-form">
+      <h2 id="rename-title">Rename chat</h2>
+      <label class="field">
+        <span class="sr-only">Name</span>
+        <input id="rename-input" class="plain" autocomplete="off" maxlength="200">
+      </label>
+      <div class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn quiet" id="cancel-rename">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p class="noscript">This page needs JavaScript: it talks to OpenRouter directly from your browser.</p></noscript>
+</body>
+</html>
