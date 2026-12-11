@@ -1,0 +1,28 @@
+# Huddle's room server — one-click deploy: https://render.com -> New -> Blueprint
+# -> this repo (ADR-0001: Render + Neon; the same pattern as event-tracker).
+# Free tier: sleeps after 15 idle minutes; the first request after a nap takes
+# up to about a minute, and the page says "Waking the server…" meanwhile.
+#
+# Dependencies come from package.json + package-lock.json alone (`npm ci`), so
+# there is no second list to keep in step (event-tracker's buildCommand pins
+# bypassed pyproject and had to be kept in two places).
+services:
+  - type: web
+    name: huddle-ai           # -> https://huddle-ai.onrender.com if the name is free;
+                              #    otherwise update src/js/config.js + the CSP (a test checks they agree)
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false   # Neon -> your project -> Connect: the postgresql:// string
+      - key: KEY_ENCRYPTION_SECRET
+        generateValue: true   # Render makes a random one; never change it (stored keys would become unreadable)
+      - key: ALLOWED_ORIGIN
+        value: https://prorick.github.io
+      - key: ROOM_IDLE_DAYS
+        value: "14"

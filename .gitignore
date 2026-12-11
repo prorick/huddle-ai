@@ -7,3 +7,5 @@
 # Python temporary files
 __pycache__/
 *.py[cod]
+# Node packages (the room server's; installed by npm ci on Render)
+node_modules/

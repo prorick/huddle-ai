@@ -112,6 +112,9 @@ export function readReasoning(delta) {
 //   { type: 'text', text }       the answer
 //   { type: 'model', id }        the model that actually answered, when it is
 //                                not the one asked for (e.g. `openrouter/auto`)
+//   { type: 'usage', cost, promptTokens, completionTokens }
+//                                what the reply cost, in dollars, when
+//                                OpenRouter reports it (its last chunk)
 // The events are typed so that tool calls can be added as another kind
 // without changing how callers read the stream (ADR-0001, QST-HARNESS-SCOPE = C).
 //
@@ -119,10 +122,14 @@ export function readReasoning(delta) {
 // Without it the model does whatever it does by default, and any thinking it
 // shares still arrives as events.
 //
+// `usage: true` asks OpenRouter to account for the reply (the room server
+// needs the cost to enforce a room's spending limit — ADR-0002). The page does
+// not ask, so its requests are unchanged.
+//
 // Throws OpenRouterError for anything OpenRouter or the provider reports,
 // including errors that arrive after the stream has started (those come as a
 // chunk with an `error` field, on a 200 response).
-export async function* streamChat({ apiKey, model, messages, reasoning = false, signal, fetchImpl = globalThis.fetch }) {
+export async function* streamChat({ apiKey, model, messages, reasoning = false, usage = false, signal, fetchImpl = globalThis.fetch }) {
   const res = await fetchImpl(`${API_BASE}/chat/completions`, {
     method: 'POST',
     signal,
@@ -131,7 +138,7 @@ export async function* streamChat({ apiKey, model, messages, reasoning = false, 
       'Content-Type': 'application/json',
       'X-Title': 'Huddle',
     },
-    body: JSON.stringify({ model, messages, stream: true, ...(reasoning ? { reasoning: { enabled: true } } : {}) }),
+    body: JSON.stringify({ model, messages, stream: true, ...(reasoning ? { reasoning: { enabled: true } } : {}), ...(usage ? { usage: { include: true } } : {}) }),
   });
   if (!res.ok) throw await errorFromResponse(res);
 
@@ -155,6 +162,15 @@ export async function* streamChat({ apiKey, model, messages, reasoning = false, 
     if (typeof chunk.model === 'string' && chunk.model && chunk.model !== servedModel) {
       servedModel = chunk.model;
       yield { type: 'model', id: servedModel };
+    }
+    if (chunk.usage && typeof chunk.usage === 'object') {
+      const cost = Number(chunk.usage.cost);
+      yield {
+        type: 'usage',
+        cost: Number.isFinite(cost) && cost >= 0 ? cost : null,
+        promptTokens: Number.isFinite(chunk.usage.prompt_tokens) ? chunk.usage.prompt_tokens : null,
+        completionTokens: Number.isFinite(chunk.usage.completion_tokens) ? chunk.usage.completion_tokens : null,
+      };
     }
     const delta = chunk.choices?.[0]?.delta;
     if (!delta) continue;

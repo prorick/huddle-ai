@@ -134,6 +134,24 @@ test('thinking is requested only when asked for', async () => {
   assert.ok(!('reasoning' in bodies[1]), 'switched off, the model is left to its own default');
 });
 
+test('asked for usage, the reply reports what it cost — the room server’s spending meter depends on it', async () => {
+  // OpenRouter puts usage on the last chunk, with an empty `choices` delta.
+  const bodies = [];
+  const wire = delta('Hi') + sse({ choices: [{ delta: {} }], usage: { prompt_tokens: 12, completion_tokens: 3, cost: 0.00042 } }) + 'data: [DONE]\n\n';
+  const fetchImpl = async (url, init) => {
+    bodies.push(JSON.parse(init.body));
+    return streamingResponse(wire, 32);
+  };
+  const all = await events(streamChat({ apiKey: 'k', model: 'm', messages: [], usage: true, fetchImpl }));
+  assert.deepEqual(bodies[0].usage, { include: true });
+  assert.deepEqual(all.find((e) => e.type === 'usage'), { type: 'usage', cost: 0.00042, promptTokens: 12, completionTokens: 3 });
+  assert.equal(joined(all).find((e) => e.type === 'text').text, 'Hi');
+
+  // The page does not ask, and its request stays as it was.
+  await events(streamChat({ apiKey: 'k', model: 'm', messages: [], fetchImpl }));
+  assert.ok(!('usage' in bodies[1]));
+});
+
 test('with a router model, the reply says which model actually answered', async () => {
   // Asking for `openrouter/auto` gets a different model per request; chunks name it.
   const chunk = (content) => sse({ model: 'openai/gpt-x-mini', choices: [{ delta: { content } }] });
